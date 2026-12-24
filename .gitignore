@@ -1,0 +1,31 @@
+# Frontend
+**/node_modules/
+**/.next/
+**/out/
+**/dist/
+
+# Backend
+**/target/
+**/bin/
+**/*.class
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+.settings/
+*.iml
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backup of previous frontend Git repository
+.git-backup/
