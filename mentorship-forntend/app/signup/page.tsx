@@ -211,7 +211,7 @@ export default function SignupPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-900 p-4">
+    <main className="flex min-h-screen items-center justify-center bg-[#F7F8FA] p-4">
       <div className="grid h-[90vh] min-h-150 w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl shadow-2xl md:grid-cols-2">
 
         {/* LEFT PANEL */}

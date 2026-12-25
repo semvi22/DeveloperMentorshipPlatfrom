@@ -126,7 +126,7 @@ export default function LoginPage() {
     "flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-900 p-4">
+    <main className="flex min-h-screen items-center justify-center bg-[#F7F8FA] p-4">
       <div className="grid h-[90vh] min-h-150 w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl shadow-2xl md:grid-cols-2">
 
         {/* LEFT PANEL */}
