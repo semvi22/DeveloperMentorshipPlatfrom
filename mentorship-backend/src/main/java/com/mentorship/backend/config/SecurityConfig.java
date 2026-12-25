@@ -36,6 +36,7 @@ public class SecurityConfig {
             "http://localhost:3000",
             "http://127.0.0.1:3000",
             "https://developer-mentorship-platform-semvi.vercel.app",
+            "https://developer-mentorship-platform.vercel.app",
             "https://developer-mentorship-platform-git-main-semvi.vercel.app"
         ));
 
