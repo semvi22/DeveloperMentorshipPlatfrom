@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 
 import org.springframework.security.config.Customizer;
@@ -35,7 +34,9 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(List.of(
             "http://localhost:3000",
-            "http://127.0.0.1:3000"
+            "http://127.0.0.1:3000",
+            "https://developer-mentorship-platform-semvi.vercel.app",
+            "https://developer-mentorship-platform-git-main-semvi.vercel.app"
         ));
 
         configuration.setAllowedMethods(List.of(
@@ -74,6 +75,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
                 .requestMatchers(
+                		"/",
                     "/api/auth/register",
                     "/api/auth/login"
                 ).permitAll()
@@ -103,6 +105,7 @@ public class SecurityConfig {
 
         return http.build();
     }
+
     @Bean
     public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(
             JwtAuthenticationFilter filter) {
@@ -114,5 +117,4 @@ public class SecurityConfig {
 
         return registration;
     }
-    
 }
