@@ -75,8 +75,12 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
 
+                // Allow browser CORS preflight requests
+                .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**")
+                .permitAll()
+
                 .requestMatchers(
-                		"/",
+                    "/",
                     "/api/auth/register",
                     "/api/auth/login"
                 ).permitAll()
@@ -112,7 +116,7 @@ public class SecurityConfig {
             JwtAuthenticationFilter filter) {
 
         FilterRegistrationBean<JwtAuthenticationFilter> registration =
-                new FilterRegistrationBean<>(filter);
+            new FilterRegistrationBean<>(filter);
 
         registration.setEnabled(false);
 
