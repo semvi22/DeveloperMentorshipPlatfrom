@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8081";
+
 export default function MentorPendingPage() {
   const [status, setStatus] = useState("PENDING");
   const [checking, setChecking] = useState(true);
@@ -22,7 +25,7 @@ export default function MentorPendingPage() {
     const checkStatus = async () => {
       try {
         const response = await fetch(
-          "http://localhost:8081/api/auth/mentor-status",
+          `${API_BASE_URL}/api/auth/mentor-status`,
           {
             method: "GET",
             headers: {

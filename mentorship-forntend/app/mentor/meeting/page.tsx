@@ -5,6 +5,9 @@ import SockJS from "sockjs-client";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import Editor from "@monaco-editor/react";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8081";
+
 type ChatMessage = {
   sender: string;
   text: string;
@@ -414,7 +417,7 @@ export default function MeetingPage() {
 
     const client = new Client({
       webSocketFactory: () =>
-        new SockJS("http://localhost:8081/ws"),
+        new SockJS(`${API_BASE_URL}/ws`),
 
       connectHeaders: {
         Authorization: `Bearer ${token}`,
@@ -617,7 +620,7 @@ export default function MeetingPage() {
 
     try {
       const response = await fetch(
-        "http://localhost:8081/api/code/execute",
+        `${API_BASE_URL}/api/code/execute`,
         {
           method: "POST",
           headers: {
@@ -832,7 +835,7 @@ export default function MeetingPage() {
     try {
       // Find the meeting record using its room ID.
       const sessionsResponse = await fetch(
-        "http://localhost:8081/api/sessions/mentor",
+        `${API_BASE_URL}/api/sessions/mentor`,
         {
           method: "GET",
           headers: {
@@ -858,7 +861,7 @@ export default function MeetingPage() {
 
       // Update PostgreSQL status first.
       const updateResponse = await fetch(
-        `http://localhost:8081/api/sessions/${currentSession.id}/status?status=COMPLETED`,
+        `${API_BASE_URL}/api/sessions/${currentSession.id}/status?status=COMPLETED`,
         {
           method: "PATCH",
           headers: {

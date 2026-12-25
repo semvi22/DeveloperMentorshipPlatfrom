@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+const API =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8081";
+
 type MentorProfile = {
   id: number;
   name: string;
@@ -88,7 +91,7 @@ export default function MentorDashboard() {
 
     try {
       const response = await fetch(
-        "http://localhost:8081/api/mentor/profile",
+        `${API}/api/mentor/profile`,
         { headers: getHeaders() }
       );
 
@@ -120,7 +123,7 @@ export default function MentorDashboard() {
 
     try {
       const response = await fetch(
-        "http://localhost:8081/api/sessions/mentor",
+        `${API}/api/sessions/mentor`,
         { headers: getHeaders() }
       );
 
@@ -151,7 +154,7 @@ export default function MentorDashboard() {
 
     try {
       const response = await fetch(
-        "http://localhost:8081/api/mentor/followers",
+        `${API}/api/mentor/followers`,
         { headers: getHeaders() }
       );
 
@@ -201,7 +204,7 @@ export default function MentorDashboard() {
 
     try {
       const response = await fetch(
-        "http://localhost:8081/api/sessions/schedule",
+        `${API}/api/sessions/schedule`,
         {
           method: "POST",
           headers: getHeaders(),

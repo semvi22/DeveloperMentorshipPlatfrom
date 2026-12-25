@@ -8,6 +8,11 @@ import {
   faGithub,
   faLinkedinIn,
 } from "@fortawesome/free-brands-svg-icons";
+import { apiRequest } from "@/app/services/api";
+
+interface MentorStatusResponse {
+  mentorStatus: string;
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -24,30 +29,22 @@ export default function LoginPage() {
 
     try {
       // STEP 1: Login request
-      const response = await fetch(
-        "http://localhost:8081/api/auth/login",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password }),
-        }
-      );
+      const token = await apiRequest("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
 
-      const token = await response.text();
-
-      if (!response.ok) {
-        throw new Error(token || "Login failed");
+      if (typeof token !== "string" || !token.includes(".")) {
+        throw new Error("Invalid login token received from server.");
       }
 
       // STEP 2: Read JWT payload
+      const base64Payload = token.split(".")[1]
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
       const payload = JSON.parse(
-        atob(
-          token.split(".")[1]
-            .replace(/-/g, "+")
-            .replace(/_/g, "/")
-        )
+        atob(base64Payload)
       );
 
       const role = payload.role;
@@ -66,24 +63,13 @@ export default function LoginPage() {
       }
 
       // STEP 4: Check mentor approval status
-      const statusResponse = await fetch(
-        "http://localhost:8081/api/auth/mentor-status",
-        {
+      const statusData =
+        await apiRequest("/api/auth/mentor-status", {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
-      );
-
-      if (!statusResponse.ok) {
-        throw new Error(
-          "Unable to check mentor approval status"
-        );
-      }
-
-      const statusData: { mentorStatus: string } =
-        await statusResponse.json();
+        }) as MentorStatusResponse;
 
       // STEP 5: Save login information
       localStorage.setItem("token", token);
@@ -131,7 +117,6 @@ export default function LoginPage() {
 
         {/* LEFT PANEL */}
         <div className="hidden flex-col justify-between bg-linear-to-br from-blue-600 to-purple-400 p-10 text-white md:flex">
-
           <div className="flex items-center gap-3 font-semibold">
             <span className="rounded-lg bg-white/20 px-2 py-1">
               DM
@@ -161,7 +146,6 @@ export default function LoginPage() {
 
         {/* RIGHT PANEL */}
         <div className="flex min-h-0 flex-col justify-center bg-gray-50 p-6 sm:p-8 md:p-10">
-
           <div>
             <p className="text-xs font-semibold tracking-widest text-blue-600">
               WELCOME BACK
@@ -178,7 +162,6 @@ export default function LoginPage() {
 
           {/* LOGIN FORM */}
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">
                 Email Address
@@ -226,7 +209,6 @@ export default function LoginPage() {
             >
               {loading ? "Signing In..." : "Sign In"}
             </button>
-
           </form>
 
           {/* ERROR MESSAGE */}
@@ -244,11 +226,10 @@ export default function LoginPage() {
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-
             <button type="button" className={socialBtn}>
               <FontAwesomeIcon
                 icon={faGoogle}
-                className="text-red-500 h-4 w-4"
+                className="h-4 w-4 text-red-500"
               />
               Google
             </button>
@@ -256,7 +237,7 @@ export default function LoginPage() {
             <button type="button" className={socialBtn}>
               <FontAwesomeIcon
                 icon={faGithub}
-                className="text-gray-900 h-4 w-4"
+                className="h-4 w-4 text-gray-900"
               />
               GitHub
             </button>
@@ -264,11 +245,10 @@ export default function LoginPage() {
             <button type="button" className={socialBtn}>
               <FontAwesomeIcon
                 icon={faLinkedinIn}
-                className="text-blue-700 h-4 w-4"
+                className="h-4 w-4 text-blue-700"
               />
               LinkedIn
             </button>
-
           </div>
 
           <p className="mt-6 text-center text-sm text-gray-500">
@@ -280,7 +260,6 @@ export default function LoginPage() {
               Create Account
             </Link>
           </p>
-
         </div>
       </div>
     </main>

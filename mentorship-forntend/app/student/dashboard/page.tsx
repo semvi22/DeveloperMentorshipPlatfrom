@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+const API =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8081";
+
 type Meeting = {
   id: number;
   roomId: string;
@@ -33,8 +36,6 @@ type StudentProfile = {
   github: string;
   linkedin: string;
 };
-
-const API = "http://localhost:8081";
 
 const menu = [
   { id: "overview", label: "Overview", icon: "⌂" },
@@ -862,15 +863,14 @@ export default function StudentDashboard() {
               </p>
             ) : (
               <div className="space-y-3">
-              {[...meetings]
+                {[...meetings]
                   .sort(
-                        (a, b) =>
-                        new Date(b.startTime).getTime() -
-                           new Date(a.startTime).getTime()
-                                )
-                  .map(meetingCard)}        
-                            
-                  </div>
+                    (a, b) =>
+                      new Date(b.startTime).getTime() -
+                      new Date(a.startTime).getTime()
+                  )
+                  .map(meetingCard)}
+              </div>
             )}
           </section>
         )}

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ChangeEvent } from "react";
 import Link from "next/link";
+import { apiRequest } from "@/app/services/api";
 
 type Role = "STUDENT" | "MENTOR";
 
@@ -67,30 +68,31 @@ function Field({
   );
 }
 
+const initialForm: FormData = {
+  name: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+  phone: "",
+  collegeName: "",
+  github: "",
+  linkedin: "",
+  workingEmail: "",
+  company: "",
+  jobTitle: "",
+  experience: "",
+  portfolio: "",
+  introduction: "",
+  mentorReason: "",
+};
+
 export default function SignupPage() {
   const [role, setRole] = useState<Role>("STUDENT");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"success" | "error">("error");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const [form, setForm] = useState<FormData>({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-    phone: "",
-    collegeName: "",
-    github: "",
-    linkedin: "",
-    workingEmail: "",
-    company: "",
-    jobTitle: "",
-    experience: "",
-    portfolio: "",
-    introduction: "",
-    mentorReason: "",
-  });
+  const [form, setForm] = useState<FormData>(initialForm);
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -103,7 +105,6 @@ export default function SignupPage() {
     }));
   };
 
-  // CONNECTED TO SPRING BOOT BACKEND
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -134,76 +135,52 @@ export default function SignupPage() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(
-        "http://localhost:8081/api/auth/register",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: form.name.trim(),
-            email: form.email.trim(),
-            password: form.password,
-            role: role,
-          
-            phone: form.phone,
-            linkedin: form.linkedin,
-          
-            collegeName: role === "STUDENT" ? form.collegeName : "",
-            github: form.github,
-          
-            workingEmail: form.workingEmail,
-            company: form.company,
-            jobTitle: form.jobTitle,
-            experience: form.experience,
-            portfolio: form.portfolio,
-            introduction: form.introduction,
-            mentorReason: form.mentorReason,
-          }),
-        }
-      );
+      // Register through the shared API helper.
+      const response = await apiRequest("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          password: form.password,
+          role: role,
 
-      const responseText = await response.text();
+          phone: form.phone,
+          linkedin: form.linkedin,
 
-      if (!response.ok) {
-        setMessageType("error");
-        setMessage(responseText || "Registration failed. Please try again.");
-        return;
-      }
+          collegeName: role === "STUDENT" ? form.collegeName : "",
+          github: form.github,
+
+          workingEmail: form.workingEmail,
+          company: form.company,
+          jobTitle: form.jobTitle,
+          experience: form.experience,
+          portfolio: form.portfolio,
+          introduction: form.introduction,
+          mentorReason: form.mentorReason,
+        }),
+      });
 
       setMessageType("success");
 
+      const responseMessage =
+        typeof response === "string" ? response : "";
+
       setMessage(
         role === "STUDENT"
-          ? responseText || "Student registration successful!"
+          ? responseMessage || "Student registration successful!"
           : "Mentor application submitted. Your application is pending approval."
       );
 
-      // Clear the form after successful registration.
-      setForm({
-        name: "",
-        email: "",
-        password: "",
-        confirmPassword: "",
-        phone: "",
-        collegeName: "",
-        github: "",
-        linkedin: "",
-        workingEmail: "",
-        company: "",
-        jobTitle: "",
-        experience: "",
-        portfolio: "",
-        introduction: "",
-        mentorReason: "",
-      });
+      setForm({ ...initialForm });
+
     } catch (error) {
       console.error("Registration error:", error);
 
       setMessageType("error");
       setMessage(
-        "Cannot connect to the backend. Check that Spring Boot is running on port 8081."
+        error instanceof Error
+          ? error.message
+          : "Unable to connect to the backend. Please try again."
       );
     } finally {
       setIsSubmitting(false);

@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+const API =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8081";
+
 export default function StudentMeetingPage() {
   const [meetings, setMeetings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -18,7 +21,7 @@ export default function StudentMeetingPage() {
         }
 
         const response = await fetch(
-          "http://localhost:8081/api/sessions/student",
+          `${API}/api/sessions/student`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
