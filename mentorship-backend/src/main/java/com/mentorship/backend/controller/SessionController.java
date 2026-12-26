@@ -13,7 +13,7 @@ import com.mentorship.backend.service.SessionService;
 
 @RestController
 @RequestMapping("/api/sessions")
-@CrossOrigin(origins = "http://localhost:3000")
+
 public class SessionController {
 
     private final SessionService sessionService;
