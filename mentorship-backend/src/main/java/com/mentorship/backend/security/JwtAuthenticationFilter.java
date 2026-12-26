@@ -29,6 +29,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        // JWT authentication is not needed for CORS preflight.
+        return "OPTIONS".equalsIgnoreCase(request.getMethod());
+    }
+
+    @Override
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,
@@ -36,15 +42,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
-        System.out.println("AUTH HEADER:" + authHeader);
-        
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
+
             String token = authHeader.substring(7);
 
             try {
                 String email = jwtService.extractEmail(token);
-                System.out.println("JWT EMAIL;" + email);
 
                 if (email != null &&
                     SecurityContextHolder.getContext().getAuthentication() == null) {
@@ -53,23 +57,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             userDetailsService.loadUserByUsername(email);
 
                     if (jwtService.validateToken(token, email)) {
+
                         UsernamePasswordAuthenticationToken authentication =
                                 new UsernamePasswordAuthenticationToken(
-                                        userDetails, null, userDetails.getAuthorities());
+                                        userDetails,
+                                        null,
+                                        userDetails.getAuthorities()
+                                );
 
                         SecurityContextHolder.getContext()
                                 .setAuthentication(authentication);
                     }
                 }
+
             } catch (io.jsonwebtoken.JwtException
-                     | IllegalArgumentException
-                     | org.springframework.security.core.userdetails.UsernameNotFoundException e) {
+                    | IllegalArgumentException
+                    | org.springframework.security.core.userdetails.UsernameNotFoundException e) {
+
                 SecurityContextHolder.clearContext();
                 e.printStackTrace();
             }
         }
 
-        filterChain.doFilter(request, response); 
+        // Always continue the filter chain.
+        filterChain.doFilter(request, response);
     }
-
 }
